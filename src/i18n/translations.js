@@ -8,7 +8,8 @@ export const translations = {
       guidelines: 'Гайдлайни',
     },
     footer: {
-      vibecoded: 'Вайбкодено в Києві, Україна',
+      vibecodedIn: 'Вайбкодено в',
+      city: 'Києві, Україна',
     },
     theme: {
       toLight: 'Увімкнути світлу тему',
@@ -108,7 +109,8 @@ export const translations = {
       guidelines: 'Guidelines',
     },
     footer: {
-      vibecoded: 'Vibecoded in Kyiv, Ukraine',
+      vibecodedIn: 'Vibecoded in',
+      city: 'Kyiv, Ukraine',
     },
     theme: {
       toLight: 'Switch to light mode',

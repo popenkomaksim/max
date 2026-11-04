@@ -28,7 +28,14 @@ export default function Footer({ style }) {
             <Signature
               title={profile.name}
               className="inline-block h-8 w-auto align-middle sm:h-9"
-            />. {t.footer.vibecoded}
+            />. {t.footer.vibecodedIn}{' '}
+            <img
+              src="/kyiv.svg"
+              alt=""
+              aria-hidden="true"
+              className="inline-block h-4 w-auto align-[-0.125em]"
+            />{' '}
+            {t.footer.city}
           </p>
           <div className="flex items-center gap-4">
             {socials.map((social) => (
