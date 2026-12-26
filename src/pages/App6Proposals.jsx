@@ -1,9 +1,11 @@
 import { useLanguage } from '../context/LanguageContext.jsx'
-import { COPY, DRAFT, PROPOSALS, PUBLISHED, SOURCES } from '../data/app6Proposals.js'
+import { COPY, DRAFT, NSO_DB, PROPOSALS, PUBLISHED, SOURCES } from '../data/app6Proposals.js'
 
 const PROSE = 'mx-auto w-full max-w-[36.375rem]'
 const LOCALES = { uk: 'uk-UA', en: 'en-GB' }
 const HEADING = 'font-medium text-slate-900 dark:text-white'
+const LINK =
+  'underline decoration-slate-300 underline-offset-4 transition-colors hover:decoration-slate-500 dark:decoration-slate-600 dark:hover:decoration-slate-300'
 const LIST = 'flex list-disc flex-col gap-2 pl-5 pt-3 marker:text-slate-300 dark:marker:text-slate-600'
 
 // The swatch stays light in both themes: symbol colours and black linework are
@@ -79,6 +81,11 @@ export default function App6Proposals() {
             {paragraph}
           </p>
         ))}
+        <p className="pt-4">
+          <a href={NSO_DB} target="_blank" rel="noreferrer" className={LINK}>
+            {copy.standardLink}
+          </a>
+        </p>
       </div>
 
       <section className="pt-10">
@@ -97,6 +104,13 @@ export default function App6Proposals() {
             <li key={item}>{item}</li>
           ))}
         </ul>
+
+        <h2 className={`${HEADING} pt-10`}>{copy.compareTitle}</h2>
+        {copy.compare.map((paragraph) => (
+          <p key={paragraph} className="pt-3">
+            {paragraph}
+          </p>
+        ))}
 
         <h2 className={`${HEADING} pt-10`}>{copy.processTitle}</h2>
         <p className="pt-3">{copy.processIntro}</p>
@@ -137,7 +151,7 @@ export default function App6Proposals() {
                 href={source.url}
                 target="_blank"
                 rel="noreferrer"
-                className="underline decoration-slate-300 underline-offset-4 transition-colors hover:decoration-slate-500 dark:decoration-slate-600 dark:hover:decoration-slate-300"
+                className={LINK}
               >
                 {source[lang]}
               </a>
