@@ -123,6 +123,13 @@ export default function Home() {
           className="underline decoration-slate-300 decoration-1 underline-offset-4 transition-colors hover:decoration-slate-500 dark:decoration-slate-600 dark:hover:decoration-slate-300"
         >
           {t.home.researchLink}
+        </Link>{' '}
+        {t.home.researchJoin}{' '}
+        <Link
+          to="/ai-ukraine"
+          className="underline decoration-slate-300 decoration-1 underline-offset-4 transition-colors hover:decoration-slate-500 dark:decoration-slate-600 dark:hover:decoration-slate-300"
+        >
+          {t.home.researchAiLink}
         </Link>
         .
       </p>
