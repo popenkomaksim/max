@@ -4,9 +4,12 @@ const X_DOMAIN = [0.05, 0.7]
 const Y_DOMAIN = [8000, 41000]
 const X_TICKS = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
 const Y_TICKS = [10000, 20000, 30000, 40000]
-const MARGIN = { top: 28, right: 16, bottom: 44, left: 48 }
+const MARGIN = { top: 28, right: 16, bottom: 66, left: 48 }
 const MIN_RADIUS = 4
 const LABEL_HEIGHT = 13
+const ARROW = 'text-[13px] font-semibold'
+// Half the width kept free for the pay arrows in the middle of the plot.
+const PAY_ARROW_HALF = 70
 // How far from a dot's edge the pointer still counts as being on it.
 const HIT_SLOP = 16
 
@@ -75,6 +78,9 @@ export default function AiUkraineChart({ data, lang, copy, average, matches, for
     MARGIN.left + ((value - X_DOMAIN[0]) / (X_DOMAIN[1] - X_DOMAIN[0])) * (width - MARGIN.left - MARGIN.right)
   const yScale = (value) =>
     height - MARGIN.bottom - ((value - Y_DOMAIN[0]) / (Y_DOMAIN[1] - Y_DOMAIN[0])) * (height - MARGIN.top - MARGIN.bottom)
+  const middle = (MARGIN.left + width - MARGIN.right) / 2
+  // Phones have the y-axis title on the first line, so the arrow goes below it.
+  const payTop = width < 640 ? 32 : 14
   const averageLabel = `${width < 640 ? copy.averageShort : copy.average}: ${formatNumber(average)}`
 
   const points = useMemo(() => {
@@ -83,6 +89,8 @@ export default function AiUkraineChart({ data, lang, copy, average, matches, for
     const reserved = [
       { x: width - MARGIN.right - averageWidth, y: yScale(average) - 17, w: averageWidth, h: 18 },
       { x: 0, y: 0, w: textWidth(copy.yAxis) + 8, h: 18 },
+      { x: middle - PAY_ARROW_HALF, y: payTop - 14, w: 2 * PAY_ARROW_HALF, h: 18 },
+      { x: middle - PAY_ARROW_HALF, y: height - MARGIN.bottom - 20, w: 2 * PAY_ARROW_HALF, h: 18 },
     ]
     const raw = data.map((row) => ({
       ...row,
@@ -189,8 +197,30 @@ export default function AiUkraineChart({ data, lang, copy, average, matches, for
           <text x={0} y={12} className="fill-slate-500 dark:fill-slate-400">
             {copy.yAxis}
           </text>
-          <text x={width - MARGIN.right} y={height - 8} textAnchor="end" className="fill-slate-500 dark:fill-slate-400">
-            {copy.xAxis} →
+          <text x={middle} y={height - 6} textAnchor="middle" className="fill-slate-500 dark:fill-slate-400">
+            {copy.xAxis}
+          </text>
+          <text x={MARGIN.left} y={height - 26} className={`${ARROW} fill-emerald-700 dark:fill-emerald-400`}>
+            ← {copy.arrows.safe}
+          </text>
+          <text
+            x={width - MARGIN.right}
+            y={height - 26}
+            textAnchor="end"
+            className={`${ARROW} fill-red-700 dark:fill-red-400`}
+          >
+            {copy.arrows.exposed} →
+          </text>
+          <text x={middle} y={payTop} textAnchor="middle" className={`${ARROW} fill-slate-900 dark:fill-white`}>
+            ↑ {copy.arrows.high}
+          </text>
+          <text
+            x={middle}
+            y={height - MARGIN.bottom - 7}
+            textAnchor="middle"
+            className={`${ARROW} fill-slate-900 dark:fill-white`}
+          >
+            ↓ {copy.arrows.low}
           </text>
 
           <line
