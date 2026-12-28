@@ -10,3 +10,6 @@ dist-ssr
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# NATO standard, kept locally only: link to the NSO database instead
+APP-06*.pdf
