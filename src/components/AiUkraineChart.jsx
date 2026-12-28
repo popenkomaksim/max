@@ -1,4 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { RISK_GROUPS, riskOf } from '../data/aiUkraineCopy.js'
+import { RISK_FILL } from './aiUkraineRisk.js'
 
 const X_DOMAIN = [0.05, 0.7]
 const Y_DOMAIN = [8000, 41000]
@@ -6,6 +8,10 @@ const X_TICKS = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
 const Y_TICKS = [10000, 20000, 30000, 40000]
 const MARGIN = { top: 28, right: 16, bottom: 66, left: 48 }
 const MIN_RADIUS = 4
+// The paper's two top gradients start at a mean score of 0.5.
+const RISK_FROM = 0.5
+// No dots sit just above the average line around this score.
+const AVERAGE_LABEL_AT = 0.265
 const LABEL_HEIGHT = 13
 const ARROW = 'text-[13px] font-semibold'
 // Half the width kept free for the pay arrows in the middle of the plot.
@@ -26,11 +32,11 @@ function textWidth(text) {
   return measureContext.measureText(text).width + 2
 }
 
-// Tries a few positions around each dot, biggest dots first, and leaves out a
-// label that fits nowhere. The tooltip and the table still name those dots.
+// Tries a few positions around each dot, highest risk and then biggest dots
+// first, and leaves out a label that fits nowhere. The tooltip and the table still name those dots.
 function placeLabels(points, width, height, reserved) {
   const taken = [...reserved, ...points.map(({ x, y, r }) => ({ x: x - r, y: y - r, w: 2 * r, h: 2 * r }))]
-  return points.map((point) => {
+  const spotFor = (point) => {
     const { x, y, r, label } = point
     const w = textWidth(label)
     const h = LABEL_HEIGHT
@@ -51,11 +57,15 @@ function placeLabels(points, width, height, reserved) {
         left >= MARGIN.left + 2 && left + w <= width - 2 && top >= 2 && top + h <= height - MARGIN.bottom - 2
       if (inside && !taken.some((other) => overlaps(box, other))) {
         taken.push(box)
-        return { ...point, labelX: left, labelY: top + h - 3 }
+        return { labelX: left, labelY: top + h - 3 }
       }
     }
-    return point
-  })
+    return null
+  }
+  const rank = (point) => RISK_GROUPS.indexOf(riskOf(point))
+  const spots = new Map([...points].sort((a, b) => rank(a) - rank(b)).map((point) => [point, spotFor(point)]))
+  // The drawing order stays: small dots on top of big ones.
+  return points.map((point) => ({ ...point, ...spots.get(point) }))
 }
 
 export default function AiUkraineChart({ data, lang, copy, average, matches, formatNumber }) {
@@ -87,7 +97,7 @@ export default function AiUkraineChart({ data, lang, copy, average, matches, for
     if (!width) return []
     const averageWidth = textWidth(averageLabel)
     const reserved = [
-      { x: width - MARGIN.right - averageWidth, y: yScale(average) - 17, w: averageWidth, h: 18 },
+      { x: xScale(AVERAGE_LABEL_AT) - averageWidth / 2, y: yScale(average) - 17, w: averageWidth, h: 18 },
       { x: 0, y: 0, w: textWidth(copy.yAxis) + 8, h: 18 },
       { x: middle - PAY_ARROW_HALF, y: payTop - 14, w: 2 * PAY_ARROW_HALF, h: 18 },
       { x: middle - PAY_ARROW_HALF, y: height - MARGIN.bottom - 20, w: 2 * PAY_ARROW_HALF, h: 18 },
@@ -157,6 +167,21 @@ export default function AiUkraineChart({ data, lang, copy, average, matches, for
           onPointerLeave={(event) => event.pointerType === 'mouse' && setActiveKey(null)}
           className="block select-none text-[11px]"
         >
+          <rect
+            x={xScale(RISK_FROM)}
+            y={MARGIN.top - 8}
+            width={xScale(X_DOMAIN[1]) - xScale(RISK_FROM)}
+            height={height - MARGIN.bottom - MARGIN.top + 8}
+            className="fill-red-50 dark:fill-red-950/40"
+          />
+          <text
+            x={(xScale(RISK_FROM) + xScale(X_DOMAIN[1])) / 2}
+            y={MARGIN.top + 34}
+            textAnchor="middle"
+            className={`${ARROW} fill-red-700 dark:fill-red-400`}
+          >
+            {copy.riskZone}
+          </text>
           {Y_TICKS.map((tick) => (
             <g key={tick}>
               <line
@@ -242,7 +267,7 @@ export default function AiUkraineChart({ data, lang, copy, average, matches, for
                 cy={point.y}
                 r={point.r}
                 strokeWidth="2"
-                className={`fill-indigo-600 stroke-white transition-opacity dark:fill-indigo-400 dark:stroke-slate-900 ${
+                className={`${RISK_FILL[riskOf(point)]} stroke-white transition-opacity dark:stroke-slate-900 ${
                   dimmed ? (matches ? 'opacity-20' : 'opacity-50') : 'opacity-90'
                 }`}
               />
@@ -277,9 +302,9 @@ export default function AiUkraineChart({ data, lang, copy, average, matches, for
               ),
           )}
           <text
-            x={width - MARGIN.right}
+            x={xScale(AVERAGE_LABEL_AT)}
             y={yScale(average) - 6}
-            textAnchor="end"
+            textAnchor="middle"
             strokeWidth="3"
             strokeLinejoin="round"
             paintOrder="stroke"
@@ -302,6 +327,12 @@ export default function AiUkraineChart({ data, lang, copy, average, matches, for
             }}
           >
             <p className="font-medium text-slate-900 dark:text-white">{active.label}</p>
+            <p className="flex items-center gap-1.5">
+              <svg width="8" height="8" aria-hidden="true">
+                <circle cx="4" cy="4" r="4" className={RISK_FILL[riskOf(active)]} />
+              </svg>
+              {copy.risk[riskOf(active)].name}
+            </p>
             <dl className="mt-1 grid grid-cols-[1fr_auto] gap-x-3 text-slate-500 dark:text-slate-400">
               {[
                 [copy.columns.wage, `${formatNumber(active.wage)} ${copy.currency}`],
